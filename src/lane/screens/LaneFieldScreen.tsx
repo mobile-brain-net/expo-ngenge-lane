@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LaneMark } from "../components/LaneMark";
+import { LaneGlyph, LaneMark } from "../components/LaneMark";
+import { lanePictureHeight } from "../components/laneDrawing";
 import { useLaneStop } from "../hooks/useLaneStop";
+import { laneTally } from "../laneSit";
 import { addLaneStop, liftLaneStop } from "../store/laneStore";
 import { laneTheme } from "../theme/laneTheme";
 
@@ -12,29 +14,48 @@ export function LaneFieldScreen() {
   const insets = useSafeAreaInsets();
   const [box, setBox] = useState({ width: 0, height: 0 });
   const canLift = stops.some((stop) => stop.down);
+  const downCount = stops.filter((stop) => stop.down).length;
+  const pictureHeight = lanePictureHeight(box.height, stops.length);
+  const bottomPad = Math.max(insets.bottom, 28) + 16;
 
   return (
     <View style={styles.root}>
+      <View style={styles.header}>
+        <LaneGlyph />
+        <Text style={styles.tally}>{laneTally(downCount)}</Text>
+      </View>
       <View
-        style={styles.mark}
+        style={styles.picture}
         onLayout={(event) => {
           const { width, height } = event.nativeEvent.layout;
           setBox({ width, height });
         }}
       >
-        {box.width > 0 && box.height > 0 ? <LaneMark width={box.width} height={box.height} stops={stops} /> : null}
+        {box.width > 0 && box.height > 0 ? (
+          <ScrollView
+            style={styles.pictureScroll}
+            contentContainerStyle={styles.pictureContent}
+            showsVerticalScrollIndicator={pictureHeight > box.height + 8}
+          >
+            <LaneMark width={box.width} height={pictureHeight} stops={stops} />
+          </ScrollView>
+        ) : null}
       </View>
-      <View style={[styles.actions, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-        <Pressable accessibilityRole="button" onPress={() => void addLaneStop()} style={styles.action}>
+      <View style={[styles.actions, { paddingBottom: bottomPad }]}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => void addLaneStop()}
+          style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+        >
           <Text style={styles.actionText}>Add a stop</Text>
         </Pressable>
         <Pressable
           accessibilityRole="button"
           disabled={!canLift}
           onPress={() => void liftLaneStop()}
-          style={styles.action}
+          style={({ pressed }) => [styles.action, !canLift && styles.actionMuted, pressed && canLift && styles.actionPressed]}
         >
-          <Text style={[styles.actionText, !canLift && styles.actionMuted]}>Lift the last stop</Text>
+          <Text style={styles.actionText}>Lift the last stop</Text>
         </Pressable>
       </View>
     </View>
@@ -46,26 +67,58 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: laneTheme.field,
   },
-  mark: {
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 6,
+    paddingBottom: 4,
+  },
+  tally: {
     flex: 1,
+    color: laneTheme.ink,
+    fontSize: 20,
+    lineHeight: 24,
+    fontWeight: "700",
+  },
+  picture: {
+    flex: 1,
+  },
+  pictureScroll: {
+    flex: 1,
+  },
+  pictureContent: {
+    flexGrow: 1,
   },
   actions: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 20,
-    paddingTop: 8,
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingTop: 12,
     backgroundColor: laneTheme.field,
   },
   action: {
-    paddingVertical: 12,
+    flex: 1,
+    minHeight: 56,
+    borderRadius: 12,
+    backgroundColor: laneTheme.ink,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 14,
   },
-  actionText: {
-    color: laneTheme.ink,
-    fontSize: 17,
-    fontWeight: "600",
+  actionPressed: {
+    opacity: 0.82,
   },
   actionMuted: {
-    opacity: 0.35,
+    opacity: 0.4,
+  },
+  actionText: {
+    color: laneTheme.stone,
+    fontSize: 16,
+    lineHeight: 20,
+    fontWeight: "700",
+    textAlign: "center",
   },
 });
