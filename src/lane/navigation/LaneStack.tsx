@@ -4,11 +4,13 @@ import { Pressable, StyleSheet, Text } from "react-native";
 
 import { LaneFieldScreen } from "../screens/LaneFieldScreen";
 import { LaneNotesScreen } from "../screens/LaneNotesScreen";
+import { LanePageScreen } from "../screens/LanePageScreen";
 import { laneTheme } from "../theme/laneTheme";
 
 export type LaneStackParamList = {
   LaneField: undefined;
   LaneNotes: undefined;
+  LanePage: undefined;
 };
 
 const Stack = createNativeStackNavigator<LaneStackParamList>();
@@ -52,6 +54,7 @@ export function LaneStack() {
           })}
         />
         <Stack.Screen name="LaneNotes" component={LaneNotesScreen} options={{ title: "Lane notes" }} />
+        <Stack.Screen name="LanePage" component={LanePageScreen} options={{ title: "The lane" }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

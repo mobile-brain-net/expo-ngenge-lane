@@ -1,3 +1,4 @@
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,10 +7,13 @@ import { LaneGlyph, LaneMark } from "../components/LaneMark";
 import { lanePictureHeight } from "../components/laneDrawing";
 import { useLaneStop } from "../hooks/useLaneStop";
 import { laneTally } from "../laneSit";
+import type { LaneStackParamList } from "../navigation/LaneStack";
 import { addLaneStop, liftLaneStop } from "../store/laneStore";
 import { laneTheme } from "../theme/laneTheme";
 
-export function LaneFieldScreen() {
+type Props = NativeStackScreenProps<LaneStackParamList, "LaneField">;
+
+export function LaneFieldScreen({ navigation }: Props) {
   const { stops } = useLaneStop();
   const insets = useSafeAreaInsets();
   const [box, setBox] = useState({ width: 0, height: 0 });
@@ -57,6 +61,13 @@ export function LaneFieldScreen() {
         >
           <Text style={styles.actionText}>Lift the last stop</Text>
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate("LanePage")}
+          style={({ pressed }) => [styles.pageAction, pressed && styles.actionPressed]}
+        >
+          <Text style={styles.actionText}>Open the lane</Text>
+        </Pressable>
       </View>
     </View>
   );
@@ -93,10 +104,21 @@ const styles = StyleSheet.create({
   },
   actions: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
     paddingHorizontal: 16,
     paddingTop: 12,
     backgroundColor: laneTheme.field,
+  },
+  pageAction: {
+    width: "100%",
+    minHeight: 56,
+    borderRadius: 12,
+    backgroundColor: laneTheme.curve,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 12,
+    paddingVertical: 14,
   },
   action: {
     flex: 1,
