@@ -6,7 +6,7 @@ import { laneTheme } from "../theme/laneTheme";
 import type { LaneStop } from "../types";
 import { buildHeaderN, buildLaneDrawing } from "./laneDrawing";
 
-type LaneMarkProps = {
+type LaneStopMarkProps = {
   width: number;
   height: number;
   stops: LaneStop[];
@@ -21,7 +21,7 @@ export function LaneGlyph() {
   );
 }
 
-export function LaneMark({ width, height, stops }: LaneMarkProps) {
+export function LaneStopMark({ width, height, stops }: LaneStopMarkProps) {
   const drawing = useMemo(() => buildLaneDrawing(width, height, stops), [width, height, stops]);
 
   return (

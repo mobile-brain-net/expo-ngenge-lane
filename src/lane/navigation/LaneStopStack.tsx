@@ -7,13 +7,13 @@ import { LaneNotesScreen } from "../screens/LaneNotesScreen";
 import { LanePageScreen } from "../screens/LanePageScreen";
 import { laneTheme } from "../theme/laneTheme";
 
-export type LaneStackParamList = {
+export type LaneStopStackParamList = {
   LaneField: undefined;
   LaneNotes: undefined;
   LanePage: undefined;
 };
 
-const Stack = createNativeStackNavigator<LaneStackParamList>();
+const Stack = createNativeStackNavigator<LaneStopStackParamList>();
 
 const navTheme: Theme = {
   ...DefaultTheme,
@@ -28,7 +28,7 @@ const navTheme: Theme = {
   },
 };
 
-export function LaneStack() {
+export function LaneStopStack() {
   return (
     <NavigationContainer theme={navTheme}>
       <Stack.Navigator

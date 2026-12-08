@@ -36,6 +36,12 @@
     "plugins": [
       "expo-status-bar"
     ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/bb185cb9-c4ed-4140-97ac-a9b5041007b1"
+    },
     "extra": {
       "eas": {
         "projectId": "bb185cb9-c4ed-4140-97ac-a9b5041007b1"

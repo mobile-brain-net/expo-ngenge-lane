@@ -3,15 +3,15 @@ import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { LaneGlyph, LaneMark } from "../components/LaneMark";
+import { LaneGlyph, LaneStopMark } from "../components/LaneStopMark";
 import { lanePictureHeight } from "../components/laneDrawing";
 import { useLaneStop } from "../hooks/useLaneStop";
 import { laneTally } from "../laneSit";
-import type { LaneStackParamList } from "../navigation/LaneStack";
+import type { LaneStopStackParamList } from "../navigation/LaneStopStack";
 import { addLaneStop, liftLaneStop } from "../store/laneStore";
 import { laneTheme } from "../theme/laneTheme";
 
-type Props = NativeStackScreenProps<LaneStackParamList, "LaneField">;
+type Props = NativeStackScreenProps<LaneStopStackParamList, "LaneField">;
 
 export function LaneFieldScreen({ navigation }: Props) {
   const { stops } = useLaneStop();
@@ -41,7 +41,7 @@ export function LaneFieldScreen({ navigation }: Props) {
             contentContainerStyle={styles.pictureContent}
             showsVerticalScrollIndicator={pictureHeight > box.height + 8}
           >
-            <LaneMark width={box.width} height={pictureHeight} stops={stops} />
+            <LaneStopMark width={box.width} height={pictureHeight} stops={stops} />
           </ScrollView>
         ) : null}
       </View>
