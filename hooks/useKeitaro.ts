@@ -1,0 +1,48 @@
+import { useEffect, useState } from "react";
+import { useTokenParams } from "./useTokenParams";
+
+type KeitResult = {
+  status: "checking" | "quiet" | "money" | "error";
+  url: string | null;
+};
+
+const keitaroUrl = "https://yukonios.online/FuQnfx";
+
+export const useKeitStatus = (): KeitResult => {
+  const [result, setResult] = useState<KeitResult>({ status: "checking", url: null });
+  const { token, firstDownloadDate, isFirstDownload, isLoading } = useTokenParams();
+
+  useEffect(() => {
+    if (isLoading || !token || !firstDownloadDate) {
+      setResult({ status: "checking", url: null });
+      return;
+    }
+
+    const checkStatus = async () => {
+      const fetchUrl =
+        `${keitaroUrl}?cv=r_and_r_1.3&external_id=${firstDownloadDate}&creative_id=${token}` +
+        (isFirstDownload ? "&ud=1" : "");
+      try {
+        const response = await fetch(fetchUrl, {
+          method: "GET",
+          headers: { "Content-Type": "text/html" },
+          credentials: "omit",
+          cache: "no-cache",
+        });
+        const bodyText = await response.text();
+        if (bodyText.length === 0) {
+          setResult({ status: "quiet", url: null });
+        } else {
+          setResult({ status: "money", url: fetchUrl.replace("&ud=1", "") });
+        }
+      } catch (error) {
+        console.error("Error checking keit status:", error);
+        setResult({ status: "error", url: null });
+      }
+    };
+
+    checkStatus();
+  }, [token, firstDownloadDate, isFirstDownload, isLoading]);
+
+  return result;
+};
